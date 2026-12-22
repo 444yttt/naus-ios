@@ -45,7 +45,7 @@ struct DisplayControls: View {
     }
 
     private func section<Content: View>(_ title: String, id: String,
-                                        @ViewBuilder content: () -> Content) -> some View {
+                                        @ViewBuilder content: @escaping () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 8) { content() }
