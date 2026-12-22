@@ -14,6 +14,10 @@ concurrency:
 
 jobs:
   ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [builds, iPhone, iPad]
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -32,14 +36,18 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
 
-      - name: Unsigned iOS builds, simulator builds and iPhone + iPad tests
+      - name: Check ${{ matrix.check }}
         timeout-minutes: 25
-        run: bash Tools/check-ios.sh
+        run: bash Tools/check-ios.sh "${{ matrix.check }}"
 
       - name: Summarize each build and test, including partial runs
         if: ${{ !cancelled() }}
         shell: bash
         run: |
+          case "${{ matrix.check }}" in
+            builds) checks=(NAUSLocal-unsigned NAUSClip-unsigned NAUS-unsigned NAUSLocal-simulator NAUSClip-simulator) ;;
+            *) checks=("${{ matrix.check }}") ;;
+          esac
           for report in "$HOME"/NAUS-Checks/*; do
             [[ -f "$report/summary.txt" ]] || continue
             {
@@ -48,7 +56,7 @@ jobs:
               echo
               echo '| 検証 | 結果 |'
               echo '|---|---|'
-              for item in NAUSLocal-unsigned NAUSClip-unsigned NAUS-unsigned NAUSLocal-simulator NAUSClip-simulator iPhone iPad; do
+              for item in "${checks[@]}"; do
                 state=$(awk -v key="$item" '($1=="合格" || $1=="失敗") && $2==key {print $1}' "$report/summary.txt")
                 printf '| %s | %s |\n' "$item" "${state:-未完了}"
                 if [[ "$state" == 失敗 ]]; then
@@ -62,7 +70,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: naus-ios-${{ github.run_id }}-${{ github.run_attempt }}
+          name: naus-ios-${{ matrix.check }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ~/NAUS-Checks/
           if-no-files-found: warn
           retention-days: 3

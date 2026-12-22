@@ -3,6 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
+case "${1:-all}" in
+  all) families=(iPhone iPad) ;;
+  builds) families=() ;;
+  iPhone|iPad) families=("$1") ;;
+  *) echo "Usage: bash Tools/check-ios.sh [all|builds|iPhone|iPad]" >&2; exit 2 ;;
+esac
 mkdir -p "$HOME/NAUS-Checks"
 report=$(mktemp -d "$HOME/NAUS-Checks/$(date +%Y%m%d-%H%M%S)-XXXXXX")
 summary() { printf '%s\n' "$*" | tee -a "$report/summary.txt"; }
@@ -31,12 +37,17 @@ run_check() {
 }
 
 # Compile for physical devices without signing. NAUS also embeds the App Clip.
-for scheme in NAUSLocal NAUSClip NAUS; do
-  run_check "$scheme-unsigned" "$scheme" 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
-done
-for scheme in NAUSLocal NAUSClip; do
-  run_check "$scheme-simulator" "$scheme" 'generic/platform=iOS Simulator' build
-done
+if [[ "${1:-all}" == all || "${1:-all}" == builds ]]; then
+  for scheme in NAUSLocal NAUSClip NAUS; do
+    run_check "$scheme-unsigned" "$scheme" 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+  done
+  for scheme in NAUSLocal NAUSClip; do
+    run_check "$scheme-simulator" "$scheme" 'generic/platform=iOS Simulator' build
+  done
+fi
+if [[ "${1:-all}" == builds ]]; then
+  exit "$failed"
+fi
 
 # Pin the two test runs to actual simulator IDs, even if their names were edited.
 if ! command -v python3 >/dev/null || ! python3 - >"$report/destinations.txt" 2>"$report/simctl.log" <<'PY'
@@ -62,7 +73,7 @@ then
   summary '未実行  Simulator 検証には Python 3 と Xcode の iOS Simulator が必要です。'
   exit 1
 fi
-for family in iPhone iPad; do
+for family in "${families[@]}"; do
   udid=$(awk -v family="$family" '$1 == family {print $2}' "$report/destinations.txt")
   if [[ -z "$udid" ]]; then
     summary "未実行  $family の iOS 17 以降の Simulator を Xcode で追加してください。"
@@ -81,7 +92,7 @@ for family in iPhone iPad; do
 done
 
 if [[ "$failed" == 0 ]]; then
-  summary '完了  署名なしビルドと Simulator での検証に合格しました。実機での動作確認は別途必要です。'
+  summary '完了  指定した検証に合格しました。実機での動作確認は別途必要です。'
 else
   summary '要確認  失敗または未実行の項目があります。'
 fi
