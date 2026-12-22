@@ -1,11 +1,10 @@
 import XCTest
 
 final class NAUSUITests: XCTestCase {
-    private var app: XCUIApplication!
+    private lazy var app = XCUIApplication()
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        app = XCUIApplication()
         app.launchArguments = ["-naus-ui-test", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
     }
@@ -33,7 +32,7 @@ final class NAUSUITests: XCTestCase {
             if button.exists && button.isHittable { break }
             // Lazy rows can be absent until scrolled into view. Avoid scrolling the iPad sidebar.
             let parent = app.scrollViews.containing(.button, identifier: id).firstMatch
-            let scroll = parent.exists ? parent : app.scrollViews.allElementsBoundByIndex
+            let scroll: XCUIElement = parent.exists ? parent : app.scrollViews.allElementsBoundByIndex
                 .filter { $0.isHittable }.max { $0.frame.width < $1.frame.width } ?? app
             if button.exists && button.frame.midY < scroll.frame.midY {
                 scroll.swipeDown()
