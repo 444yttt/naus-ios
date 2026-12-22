@@ -1,0 +1,33 @@
+# Xcode, SwiftPM and local checks
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcresult/
+*.xcarchive/
+*.ipa
+*.dSYM*
+*.log
+__pycache__/
+NAUS-Checks/
+
+# Signing and local configuration
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env*
+*.key
+*.pem
+
+# Device data and sample exports
+naus-demo-v1.json
+naus-display-v1.json
+naus-ui-tests.json
+naus-display-tests.json
+DEMO-*.csv
+REPLY-*.json
