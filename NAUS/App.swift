@@ -54,24 +54,23 @@ struct AppRoot: View {
                         if regular {
                             Sidebar().frame(width: min(240, max(196, proxy.size.width * 0.184)))
                         }
-                        NavigationStack(path: $store.path) {
-                            landing
-                                .background(BackGesture())
-                                .id(store.role.rawValue + store.tab.rawValue + store.studioTab.rawValue)
-                                .toolbar(.hidden, for: .navigationBar)
-                                .navigationDestination(for: Route.self) { route in
-                                    destination(route)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Color.paper)
-                                        .background(BackGesture())
-                                        .toolbar(.hidden, for: .navigationBar)
-                                }
-                        }
-                        .id(store.role)
-                        .safeAreaInset(edge: .top, spacing: 0) {
+                        // Reserve the header before a restored navigation path lays out its scroll view.
+                        VStack(spacing: 0) {
                             if !regular || !store.path.isEmpty { HeaderBar(wide: regular) }
-                        }
-                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            NavigationStack(path: $store.path) {
+                                landing
+                                    .background(BackGesture())
+                                    .id(store.role.rawValue + store.tab.rawValue + store.studioTab.rawValue)
+                                    .toolbar(.hidden, for: .navigationBar)
+                                    .navigationDestination(for: Route.self) { route in
+                                        destination(route)
+                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                            .background(Color.paper)
+                                            .background(BackGesture())
+                                            .toolbar(.hidden, for: .navigationBar)
+                                    }
+                            }
+                            .id(store.role)
                             if !regular && store.role == .client && store.path.isEmpty { ClientBar() }
                         }
                         .environment(\.horizontalSizeClass, regular ? .regular : .compact)

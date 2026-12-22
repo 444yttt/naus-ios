@@ -128,9 +128,28 @@ final class NAUSUITests: XCTestCase {
         capture("02-Dining-6")
         tap("clip.details")
         XCTAssertTrue(app.buttons["clip.memo.share"].waitForExistence(timeout: 4))
+        assertText("clip.memo.plan", "6脚案")
+        capture("06-Memo")
         tap("clip.memo.close")
         tap("clip.rehearse")
         XCTAssertTrue(app.buttons["demo.repeat"].waitForExistence(timeout: 5))
+        tap("demo.close")
+        XCTAssertTrue(app.buttons["account.clip"].waitForExistence(timeout: 5))
+    }
+
+    func testClipDirectToOrderCheck() {
+        tap("nav.account")
+        tap("account.clip")
+        tap("clip.chairs.6")
+        tap("clip.checkOrder")
+        assertText("demo.ordered", "6脚")
+        assertText("demo.received", "未着")
+        tap("demo.compareWrong")
+        assertText("demo.received", "4脚")
+        XCTAssertFalse(app.buttons["order.release"].exists)
+        tap("demo.repeat")
+        assertText("demo.ordered", "6脚")
+        assertText("demo.received", "未着")
         tap("demo.close")
         XCTAssertTrue(app.buttons["account.clip"].waitForExistence(timeout: 5))
     }

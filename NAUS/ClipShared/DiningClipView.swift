@@ -8,18 +8,22 @@ struct DiningClipView: View {
     @Environment(\.dynamicTypeSize) private var type
     let close: ((DiningPlan) -> Void)?
     let rehearse: ((DiningPlan) -> Void)?
+    let checkOrder: ((DiningPlan) -> Void)?
 
-    init(initial: DiningPlan, close: ((DiningPlan) -> Void)? = nil, rehearse: ((DiningPlan) -> Void)? = nil) {
+    init(initial: DiningPlan, close: ((DiningPlan) -> Void)? = nil,
+         rehearse: ((DiningPlan) -> Void)? = nil, checkOrder: ((DiningPlan) -> Void)? = nil) {
         _plan = State(initialValue: initial)
         self.close = close
         self.rehearse = rehearse
+        self.checkOrder = checkOrder
     }
 
     var body: some View {
         VStack(spacing: 0) {
             navigation
             GeometryReader { proxy in
-                let columns = proxy.size.width >= 700 && !type.isAccessibilitySize
+                let portraitTablet = proxy.size.width >= 700 && proxy.size.height > proxy.size.width
+                let columns = proxy.size.width >= 700 && !portraitTablet && !type.isAccessibilitySize
                 let short = proxy.size.height < 610
                 ScrollView {
                     VStack(alignment: .leading, spacing: short ? 12 : 16) {
@@ -38,7 +42,7 @@ struct DiningClipView: View {
                             options
                         }
                     }
-                    .frame(maxWidth: columns ? 1052 : 540, alignment: .leading)
+                    .frame(maxWidth: columns ? 1052 : (portraitTablet ? 620 : 540), alignment: .leading)
                     .padding(.horizontal, 24).padding(.top, short ? 20 : 28).padding(.bottom, 24)
                     .frame(maxWidth: .infinity)
                 }
@@ -152,15 +156,33 @@ struct DiningClipView: View {
                 .contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityIdentifier("clip.details")
             if let rehearse {
-                Button { rehearse(plan) } label: {
-                    HStack {
-                        Text("この案でデモを開始").font(.jp(14))
-                        Spacer()
-                        Image(systemName: "arrow.right")
-                    }.frame(minHeight: 48).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityIdentifier("clip.rehearse")
+                Text("デモを開始　／　\(plan.label)案").font(.jp(12)).foregroundStyle(Color.softInk)
+                let layout = type.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 4))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    demoLink("承認前", id: "clip.rehearse", action: rehearse)
+                    if let checkOrder {
+                        demoLink("請書照合", id: "clip.checkOrder", action: checkOrder)
+                    }
+                }
             }
         }
+    }
+
+    private func demoLink(_ stage: String, id: String, action: @escaping (DiningPlan) -> Void) -> some View {
+        Button { action(plan) } label: {
+            HStack(spacing: 4) {
+                Text(stage).font(.jp(14))
+                Image(systemName: "arrow.right").font(.system(size: 13))
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Color.panel, in: RoundedRectangle(cornerRadius: 7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(plan.label)案で\(stage)のデモを開始")
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -256,6 +278,7 @@ private struct DiningMemo: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Dining Room").font(.latin(27, light: true))
                     Text("見本　／　\(plan.label)案").font(.jp(13)).foregroundStyle(Color.softInk)
+                        .accessibilityIdentifier("clip.memo.plan")
                     Rectangle().fill(Color.line).frame(height: 1)
                     row("テーブル　1台", "DT-210", DiningPlan.table)
                     row("チェア　\(plan.label)", "DC-52　\(DiningPlan.yen(DiningPlan.chair)) / 脚", plan.chairsPrice)

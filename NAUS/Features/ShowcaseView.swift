@@ -40,8 +40,9 @@ struct ShowcaseView: View {
                         self.clipOrigin = nil
                     }
                 }, rehearse: { selected in
-                    seats = selected
                     start(.approval, selection: selected)
+                }, checkOrder: { selected in
+                    start(.awaiting, selection: selected)
                 })
             } else if let run {
                 VStack(spacing: 0) {
@@ -130,6 +131,7 @@ struct ShowcaseView: View {
             } label: {
                 HStack(spacing: 6) {
                     ViewThatFits(in: .horizontal) {
+                        Text("\(origin) \(current.stage.title) ・ \(seats.label)").fixedSize()
                         Text("開始 \(origin) ・ \(seats.label)").fixedSize()
                         Text("開始 \(origin)").fixedSize()
                         Text(origin).lineLimit(1).minimumScaleFactor(0.5)
@@ -161,6 +163,7 @@ struct ShowcaseView: View {
         let isolated = AppStore(previewing: recipe)
         do {
             try isolated.loadRehearsal(stage, plan: selection)
+            seats = selection
             clipOrigin = nil
             run = Run(stage: stage, store: isolated)
         } catch { failure = error.localizedDescription }
