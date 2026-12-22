@@ -1,0 +1,27 @@
+{
+  "accent" : "walnut",
+  "blocks" : [
+    "project",
+    "progress",
+    "proposals"
+  ],
+  "columns" : 3,
+  "header" : "relaxed",
+  "hero" : "wide",
+  "indicator" : "line",
+  "name" : "ビジコン",
+  "nextLabel" : "→",
+  "proposalsTitle" : "Proposals",
+  "revision" : 1,
+  "roomOrder" : "pendingFirst",
+  "schema" : 1,
+  "selection" : "gallery",
+  "spacing" : 24,
+  "startTab" : "Residence",
+  "tabs" : [
+    "Residence",
+    "Selection",
+    "Collection",
+    "Concierge"
+  ]
+}

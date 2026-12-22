@@ -1,4 +1,4 @@
-name: iOS SDK preflight · macOS 26
+name: NAUS iOS
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: naus-ios-26-${{ github.ref }}
+  group: naus-ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,9 +32,37 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
 
-      - name: Check iOS SDK and simulator destinations
+      - name: Unsigned iOS builds, simulator builds and iPhone + iPad tests
+        timeout-minutes: 25
+        run: bash Tools/check-ios.sh
+
+      - name: Summarize each build and test, including partial runs
+        if: ${{ !cancelled() }}
+        shell: bash
         run: |
-          xcodebuild -showsdks
-          xcrun simctl list devices available
-          printf '%s\n' 'import SwiftUI' 'struct Check: View { var body: some View { Text("NAUS") } }' > "$RUNNER_TEMP/Check.swift"
-          xcrun --sdk iphoneos swiftc -target arm64-apple-ios17.0 -emit-object "$RUNNER_TEMP/Check.swift" -o "$RUNNER_TEMP/Check.o"
+          for report in "$HOME"/NAUS-Checks/*; do
+            [[ -f "$report/summary.txt" ]] || continue
+            {
+              echo '### NAUS iOS'
+              echo '汎用 iOS ビルドは署名なし。実機の起動確認は含みません。'
+              echo
+              echo '| 検証 | 結果 |'
+              echo '|---|---|'
+              for item in NAUSLocal-unsigned NAUSClip-unsigned NAUS-unsigned NAUSLocal-simulator NAUSClip-simulator iPhone iPad; do
+                state=$(awk -v key="$item" '($1=="合格" || $1=="失敗") && $2==key {print $1}' "$report/summary.txt")
+                printf '| %s | %s |\n' "$item" "${state:-未完了}"
+                if [[ "$state" == 失敗 ]]; then
+                  grep -m 15 -E 'error:|failed \(' "$report/$item.log" >&2 || true
+                fi
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Keep Xcode logs, test results and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: naus-ios-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ~/NAUS-Checks/
+          if-no-files-found: warn
+          retention-days: 3
