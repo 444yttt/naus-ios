@@ -126,7 +126,7 @@ private struct ProposalTiles: View {
             VStack(spacing: gap) {
                 tile(first, large: true)
                 if entries.count > 1 {
-                    let pair = entries.count > 2 && (width == .regular || typeSize <= .extraLarge)
+                    let pair = entries.count > 2 && (width == .regular || typeSize <= .xLarge)
                     let columns = Array(repeating: GridItem(.flexible(), spacing: gap), count: pair ? 2 : 1)
                     LazyVGrid(columns: columns, alignment: .leading, spacing: gap) {
                         ForEach(entries.dropFirst()) { proposal in
@@ -343,12 +343,12 @@ private struct ProposalPieceRow: View {
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(Color.softInk)
                     }
                     Text(piece.quantityText).font(.jp(12)).foregroundStyle(Color.softInk)
-                    if typeSize > .extraLarge {
+                    if typeSize > .xLarge {
                         Text(piece.total.yen).font(.latin(15))
                     }
                 }
                 Spacer(minLength: 0)
-                if typeSize <= .extraLarge {
+                if typeSize <= .xLarge {
                     Text(piece.total.yen).font(.latin(15)).fixedSize()
                 }
             }
@@ -445,7 +445,7 @@ private struct ProposalControls: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let stacked = typeSize > .extraLarge
+        let stacked = typeSize > .xLarge
         let layout = stacked
             ? AnyLayout(VStackLayout(spacing: 12))
             : AnyLayout(HStackLayout(spacing: 18))

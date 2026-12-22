@@ -21,9 +21,11 @@ run_check() {
       -destination "$destination" -resultBundlePath "$report/$name.xcresult" \
       "$@" >"$report/$name.log" 2>&1 && [[ -d "$report/$name.xcresult" ]]; then
     summary "合格  $name"
+    grep -E 'Executed [0-9]+ tests?, with' "$report/$name.log" | tail -n 3 || true
   else
     failed=1
     summary "失敗  $name  詳細は $name.log"
+    grep -m 12 -E 'error:|failed \(|Failing tests:' "$report/$name.log" >&2 || true
     tail -n 12 "$report/$name.log" >&2
   fi
 }

@@ -98,7 +98,7 @@ struct ResidenceView: View {
         if entries.isEmpty {
             EmptyNote("公開された提案はありません。")
         } else {
-            let limit = typeSize.isAccessibilitySize ? 1 : (width < 322 || typeSize > .extraLarge ? 2 : 3)
+            let limit = typeSize.isAccessibilitySize ? 1 : (width < 322 || typeSize > .xLarge ? 2 : 3)
             let count = min(limit, store.display.columns, entries.count)
             let item = GridItem(.flexible(), spacing: gap, alignment: .top)
             LazyVGrid(columns: Array(repeating: item, count: count), alignment: .leading, spacing: gap) {
